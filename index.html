@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaGuard CFI Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0A1628;
+    --navy-mid: #112240;
+    --navy-light: #1a2f4a;
+    --teal: #00B4D8;
+    --blue: #0077B6;
+    --white: #FFFFFF;
+    --green: #06D6A0;
+    --amber: #FFB703;
+    --red: #EF233C;
+    --text-muted: #8899aa;
+    --border: rgba(0,180,216,0.15);
+    --card-bg: #112240;
+    --input-bg: #0d1d35;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0A1628 0%, #112240 50%, #0d1d35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo svg { filter: drop-shadow(0 0 8px rgba(0,180,216,0.6)); }
+  .logo-text { display: flex; flex-direction: column; }
+  .logo-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, var(--teal), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .logo-sub { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .header-info { text-align: right; }
+  .header-name { font-size: 0.9rem; font-weight: 600; color: var(--white); }
+  .header-date { font-size: 0.72rem; color: var(--text-muted); }
+  .settings-btn {
+    background: var(--navy-light);
+    border: 1px solid var(--border);
+    color: var(--teal);
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .settings-btn:hover { background: var(--teal); color: var(--navy); }
+
+  /* NAV TABS */
+  nav {
+    background: var(--navy-mid);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    padding: 14px 18px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { color: var(--teal); }
+  .tab-btn.active {
+    color: var(--teal);
+    border-bottom-color: var(--teal);
+  }
+
+  /* MAIN CONTENT */
+  main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+  .view { display: none; animation: fadeIn 0.25s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+  }
+  .section-title { font-size: 1.3rem; font-weight: 700; color: var(--white); }
+  .section-title span { color: var(--teal); }
+
+  /* CARDS */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .card-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi-card.blue::before { background: linear-gradient(90deg, var(--blue), var(--teal)); }
+  .kpi-card.green::before { background: linear-gradient(90deg, var(--green), #04b589); }
+  .kpi-card.amber::before { background: linear-gradient(90deg, var(--amber), #e5a500); }
+  .kpi-card.red::before { background: linear-gradient(90deg, var(--red), #c91a30); }
+  .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 8px; }
+  .kpi-value { font-size: 2rem; font-weight: 700; color: var(--white); line-height: 1; }
+  .kpi-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
+  .kpi-icon {
+    position: absolute; right: 16px; top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.08; font-size: 3.5rem;
+  }
+  .kpi-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.7rem; font-weight: 600; padding: 2px 8px;
+    border-radius: 100px; margin-top: 6px;
+  }
+  .badge-up { background: rgba(6,214,160,0.15); color: var(--green); }
+  .badge-down { background: rgba(239,35,60,0.15); color: var(--red); }
+  .badge-neutral { background: rgba(255,183,3,0.15); color: var(--amber); }
+
+  /* CHARTS GRID */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+  .chart-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .chart-card h3 { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+  .chart-wrapper { position: relative; height: 220px; }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap { background: rgba(255,255,255,0.06); border-radius: 100px; height: 8px; overflow: hidden; margin-top: 8px; }
+  .progress-bar-fill { height: 100%; border-radius: 100px; transition: width 0.8s ease; }
+  .fill-green { background: linear-gradient(90deg, var(--green), #04c98a); }
+  .fill-amber { background: linear-gradient(90deg, var(--amber), #e5a500); }
+  .fill-red { background: linear-gradient(90deg, var(--red), #c91a30); }
+  .fill-blue { background: linear-gradient(90deg, var(--blue), var(--teal)); }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  thead th {
+    background: rgba(0,0,0,0.2);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:hover { background: rgba(0,180,216,0.05); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 12px 14px; vertical-align: middle; }
+
+  /* STATUS BADGES */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 100px;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px;
+  }
+  .status-hot { background: rgba(239,35,60,0.15); color: var(--red); border: 1px solid rgba(239,35,60,0.3); }
+  .status-warm { background: rgba(255,183,3,0.15); color: var(--amber); border: 1px solid rgba(255,183,3,0.3); }
+  .status-cold { background: rgba(0,180,216,0.1); color: var(--teal); border: 1px solid rgba(0,180,216,0.25); }
+  .status-won { background: rgba(6,214,160,0.15); color: var(--green); border: 1px solid rgba(6,214,160,0.3); }
+  .status-lost { background: rgba(239,35,60,0.1); color: #ff6b7a; border: 1px solid rgba(239,35,60,0.2); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 8px;
+    font-size: 0.83rem; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--blue), var(--teal)); color: var(--white); }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,119,182,0.4); }
+  .btn-secondary { background: var(--navy-light); border: 1px solid var(--border); color: var(--teal); }
+  .btn-secondary:hover { background: rgba(0,180,216,0.1); }
+  .btn-danger { background: rgba(239,35,60,0.15); border: 1px solid rgba(239,35,60,0.3); color: var(--red); }
+  .btn-danger:hover { background: rgba(239,35,60,0.25); }
+  .btn-sm { padding: 5px 12px; font-size: 0.75rem; }
+  .btn-icon { padding: 6px; border-radius: 6px; }
+
+  /* FORMS */
+  .form-grid { display: grid; gap: 16px; }
+  .form-grid-2 { grid-template-columns: 1fr 1fr; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 640px) { .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
+  input, select, textarea {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--white);
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(0,180,216,0.12);
+  }
+  select option { background: var(--navy-mid); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    transform: scale(0.95);
+    transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .modal-title { font-size: 1.1rem; font-weight: 700; }
+  .modal-close {
+    background: none; border: none; color: var(--text-muted);
+    font-size: 1.3rem; cursor: pointer; padding: 4px 8px;
+    border-radius: 6px; transition: color 0.2s, background 0.2s;
+  }
+  .modal-close:hover { color: var(--white); background: rgba(255,255,255,0.08); }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+  /* TOAST */
+  #toast-container {
+    position: fixed; bottom: 24px; right: 24px;
+    z-index: 2000; display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--green);
+    border-radius: 10px;
+    padding: 12px 18px;
+    color: var(--white);
+    font-size: 0.85rem;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    animation: slideIn 0.3s ease;
+    min-width: 240px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toast.error { border-left-color: var(--red); }
+  .toast.warning { border-left-color: var(--amber); }
+  @keyframes slideIn { from { transform: translateX(120%); opacity:0; } to { transform: translateX(0); opacity:1; } }
+  @keyframes slideOut { from { transform: translateX(0); opacity:1; } to { transform: translateX(120%); opacity:0; } }
+
+  /* GOALS VIEW */
+  .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .goal-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+  }
+  .goal-card:hover { transform: translateY(-2px); }
+  .goal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .goal-type { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--teal); font-weight: 600; }
+  .goal-period { font-size: 0.72rem; color: var(--text-muted); }
+  .goal-amounts { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .goal-current { font-size: 1.6rem; font-weight: 700; }
+  .goal-target { font-size: 0.85rem; color: var(--text-muted); }
+  .goal-pct { font-size: 0.78rem; font-weight: 600; margin-top: 8px; }
+  .goal-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+  /* FOLLOW-UPS */
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 6px 14px; border-radius: 100px; font-size: 0.78rem;
+    font-weight: 600; border: 1px solid var(--border);
+    background: var(--navy-light); color: var(--text-muted);
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.3px;
+  }
+  .filter-btn.active { background: var(--teal); color: var(--navy); border-color: var(--teal); }
+  .filter-btn:hover:not(.active) { color: var(--teal); border-color: var(--teal); }
+  .followup-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: start;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .followup-card:hover { transform: translateX(3px); border-color: rgba(0,180,216,0.3); }
+  .followup-card.overdue { border-left: 3px solid var(--red); }
+  .followup-name { font-weight: 700; font-size: 0.95rem; }
+  .followup-company { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+  .followup-meta { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
+  .followup-meta-item { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+  .followup-action-text { font-size: 0.78rem; margin-top: 8px; color: #aab8c8; font-style: italic; }
+  .followup-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .overdue-label { font-size: 0.65rem; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  /* TRAINING */
+  .training-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    align-items: start;
+  }
+  .training-date-box {
+    background: var(--navy-light);
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align: center;
+    min-width: 52px;
+  }
+  .training-month { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: var(--teal); }
+  .training-day { font-size: 1.4rem; font-weight: 700; line-height: 1; }
+  .training-type-badge {
+    display: inline-flex; padding: 2px 10px; border-radius: 100px;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .type-demo { background: rgba(0,180,216,0.15); color: var(--teal); }
+  .type-training { background: rgba(6,214,160,0.15); color: var(--green); }
+  .type-cert { background: rgba(255,183,3,0.15); color: var(--amber); }
+  .type-meeting { background: rgba(0,119,182,0.2); color: #5bc8ff; }
+  .training-desc { font-size: 0.88rem; font-weight: 600; }
+  .training-notes { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+  .training-hours { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--teal); font-weight: 600; white-space: nowrap; }
+
+  /* COMMISSION */
+  .commission-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .comm-stat {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .comm-stat-val { font-size: 1.5rem; font-weight: 700; color: var(--green); }
+  .comm-stat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-top: 4px; }
+
+  /* REPORTS */
+  .reports-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 768px) { .reports-grid { grid-template-columns: 1fr; } }
+  .compare-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .compare-row:last-child { border-bottom: none; }
+  .compare-label { font-size: 0.82rem; color: var(--text-muted); }
+  .compare-vals { display: flex; gap: 24px; }
+  .compare-val { text-align: right; }
+  .compare-val .v { font-size: 0.95rem; font-weight: 700; }
+  .compare-val .l { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
+
+  /* SETTINGS PANEL */
+  #settings-panel {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 320px; background: var(--navy-mid);
+    border-left: 1px solid var(--border);
+    z-index: 500; padding: 24px;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    overflow-y: auto;
+    box-shadow: -8px 0 32px rgba(0,0,0,0.4);
+  }
+  #settings-panel.open { transform: translateX(0); }
+  .settings-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .settings-title { font-size: 1rem; font-weight: 700; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 48px 24px;
+    color: var(--text-muted);
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 0.88rem; margin-bottom: 16px; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* UTILITY */
+  .text-green { color: var(--green); }
+  .text-amber { color: var(--amber); }
+  .text-red { color: var(--red); }
+  .text-teal { color: var(--teal); }
+  .text-muted { color: var(--text-muted); }
+  .text-right { text-align: right; }
+  .fw-700 { font-weight: 700; }
+  .mt-8 { margin-top: 8px; }
+  .mt-16 { margin-top: 16px; }
+  .mt-24 { margin-top: 24px; }
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,180,216,0.2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0,180,216,0.4); }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    header { padding: 0 16px; }
+    main { padding: 16px; }
+    nav { padding: 0 12px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .kpi-value { font-size: 1.5rem; }
+    .logo-title { font-size: 1rem; }
+    .header-info { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <svg width="36" height="40" viewBox="0 0 36 40" fill="none">
+      <path d="M18 2 C18 2, 4 16, 4 25 C4 33.3 10.3 39 18 39 C25.7 39 32 33.3 32 25 C32 16 18 2 18 2Z" fill="url(#dropGrad)" opacity="0.9"/>
+      <path d="M11 28 C11 28, 14 24, 18 24 C22 24 25 28 25 28" stroke="white" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+      <path d="M13 31 C13 31, 15.5 28.5, 18 28.5 C20.5 28.5 23 31 23 31" stroke="white" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.3"/>
+      <defs>
+        <linearGradient id="dropGrad" x1="4" y1="2" x2="32" y2="39" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#00B4D8"/>
+          <stop offset="100%" stop-color="#0077B6"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="logo-text">
+      <div class="logo-title">AquaGuard</div>
+      <div class="logo-sub">CFI Portal</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-info">
+      <div class="header-name" id="header-name">CFI Rep</div>
+      <div class="header-date" id="header-date"></div>
+    </div>
+    <button class="settings-btn" onclick="toggleSettings()" title="Settings">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <button class="tab-btn active" onclick="showView('dashboard', this)">
+    <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </button>
+  <button class="tab-btn" onclick="showView('goals', this)">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+    Goals
+  </button>
+  <button class="tab-btn" onclick="showView('commission', this)">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    Commissions
+  </button>
+  <button class="tab-btn" onclick="showView('followups', this)">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Follow-Ups
+    <span id="followup-badge" style="display:none;background:var(--red);color:white;border-radius:100px;padding:1px 6px;font-size:0.65rem;font-weight:700;"></span>
+  </button>
+  <button class="tab-btn" onclick="showView('training', this)">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    Training Log
+  </button>
+  <button class="tab-btn" onclick="showView('reports', this)">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Reports
+  </button>
+</nav>
+
+<main>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="view-dashboard" class="view active">
+    <div class="section-header">
+      <div class="section-title">Welcome back, <span id="dash-name">CFI</span> 👋</div>
+      <div class="text-muted" style="font-size:0.8rem;" id="dash-subtitle"></div>
+    </div>
+    <div class="kpi-grid" id="kpi-grid"></div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Monthly Sales Performance</h3>
+        <div class="chart-wrapper"><canvas id="salesChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Goal Progress</h3>
+        <div class="chart-wrapper"><canvas id="goalChart"></canvas></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" id="dash-bottom-grid">
+      <div class="card" id="dash-upcoming">
+        <div class="card-title">Follow-Ups Due Soon</div>
+      </div>
+      <div class="card" id="dash-recent-sales">
+        <div class="card-title">Recent Sales</div>
+      </div>
+    </div>
+    <style>
+      @media (max-width: 768px) { #dash-bottom-grid { grid-template-columns: 1fr !important; } }
+    </style>
+  </div>
+
+  <!-- GOALS VIEW -->
+  <div id="view-goals" class="view">
+    <div class="section-header">
+      <div class="section-title">Sales <span>Goals</span></div>
+      <button class="btn btn-primary" onclick="openModal('goal-modal')">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Goal
+      </button>
+    </div>
+    <div class="goals-grid" id="goals-grid"></div>
+  </div>
+
+  <!-- COMMISSION VIEW -->
+  <div id="view-commission" class="view">
+    <div class="section-header">
+      <div class="section-title">Commission <span>Tracker</span></div>
+      <button class="btn btn-primary" onclick="openModal('sale-modal')">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Log Sale
+      </button>
+    </div>
+    <div class="commission-summary" id="comm-summary"></div>
+    <!-- Paycheck Calculator -->
+    <div class="card" style="margin-bottom:20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+        <div class="card-title" style="margin-bottom:0;">Estimated Paycheck Calculator</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="form-group" style="flex-direction:row;align-items:center;gap:8px;margin:0;">
+            <label style="white-space:nowrap;margin:0;">Base Salary/mo</label>
+            <input type="number" id="calc-base" value="3500" style="width:110px;" oninput="calcPaycheck()">
+          </div>
+          <div class="form-group" style="flex-direction:row;align-items:center;gap:8px;margin:0;">
+            <label style="white-space:nowrap;margin:0;">Period</label>
+            <select id="calc-period" onchange="calcPaycheck()" style="width:130px;">
+              <option value="month">This Month</option>
+              <option value="quarter">This Quarter</option>
+              <option value="ytd">YTD</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;">
+        <div><div class="text-muted" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;">Commission Earned</div><div id="calc-comm" style="font-size:1.4rem;font-weight:700;color:var(--green);"></div></div>
+        <div><div class="text-muted" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;">Base Salary</div><div id="calc-base-show" style="font-size:1.4rem;font-weight:700;color:var(--teal);"></div></div>
+        <div style="border-left:1px solid var(--border);padding-left:24px;"><div class="text-muted" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;">Est. Total Paycheck</div><div id="calc-total" style="font-size:1.8rem;font-weight:700;color:var(--white);"></div></div>
+      </div>
+    </div>
+    <!-- Sales Table -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+        <div class="card-title" style="margin-bottom:0;">Sales Entries</div>
+        <select id="comm-filter-month" onchange="renderCommission()" style="width:160px;padding:6px 10px;">
+          <option value="all">All Time</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Customer</th><th>Product</th>
+              <th class="text-right">Amount</th><th class="text-right">Rate</th>
+              <th class="text-right">Commission</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="sales-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOLLOW-UPS VIEW -->
+  <div id="view-followups" class="view">
+    <div class="section-header">
+      <div class="section-title">Follow-Up <span>CRM</span></div>
+      <button class="btn btn-primary" onclick="openModal('followup-modal')">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Prospect
+      </button>
+    </div>
+    <div class="filter-bar" id="followup-filter-bar">
+      <button class="filter-btn active" onclick="setFollowupFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFollowupFilter('Hot', this)">🔥 Hot</button>
+      <button class="filter-btn" onclick="setFollowupFilter('Warm', this)">☀️ Warm</button>
+      <button class="filter-btn" onclick="setFollowupFilter('Cold', this)">❄️ Cold</button>
+      <button class="filter-btn" onclick="setFollowupFilter('Won', this)">✅ Won</button>
+      <button class="filter-btn" onclick="setFollowupFilter('Lost', this)">✗ Lost</button>
+      <button class="filter-btn" id="overdue-filter-btn" onclick="setFollowupFilter('overdue', this)">⚠️ Overdue</button>
+    </div>
+    <div id="followups-list"></div>
+  </div>
+
+  <!-- TRAINING VIEW -->
+  <div id="view-training" class="view">
+    <div class="section-header">
+      <div class="section-title">Training <span>Log</span></div>
+      <button class="btn btn-primary" onclick="openModal('training-modal')">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Log Activity
+      </button>
+    </div>
+    <!-- Training stats -->
+    <div class="commission-summary" id="training-stats"></div>
+    <div id="training-list"></div>
+  </div>
+
+  <!-- REPORTS VIEW -->
+  <div id="view-reports" class="view">
+    <div class="section-header">
+      <div class="section-title">Performance <span>Reports</span></div>
+      <div class="text-muted" style="font-size:0.8rem;" id="report-period-label"></div>
+    </div>
+    <div class="reports-grid" id="reports-grid"></div>
+    <div style="margin-top:16px;">
+      <div class="chart-card">
+        <h3>Commission Trend (Last 6 Months)</h3>
+        <div class="chart-wrapper"><canvas id="commTrendChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- SETTINGS PANEL -->
+<div id="settings-panel">
+  <div class="settings-header">
+    <div class="settings-title">Settings</div>
+    <button class="modal-close" onclick="toggleSettings()">✕</button>
+  </div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="s-name" placeholder="e.g. Jordan Taylor">
+    </div>
+    <div class="form-group">
+      <label>Territory / Region</label>
+      <input type="text" id="s-territory" placeholder="e.g. Southeast Region">
+    </div>
+    <div class="form-group">
+      <label>Default Commission Rate (%)</label>
+      <input type="number" id="s-commission" placeholder="e.g. 8" step="0.5">
+    </div>
+  </div>
+  <div style="margin-top:20px;">
+    <button class="btn btn-primary" style="width:100%;" onclick="saveSettings()">Save Settings</button>
+  </div>
+  <div class="divider"></div>
+  <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px;">Data Management</div>
+  <button class="btn btn-danger" style="width:100%;" onclick="resetAllData()">
+    Reset All Data
+  </button>
+  <div style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;">Clears all stored data and reloads sample data.</div>
+</div>
+
+<!-- MODALS -->
+
+<!-- Goal Modal -->
+<div class="modal-overlay" id="goal-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="goal-modal-title">Add Goal</div>
+      <button class="modal-close" onclick="closeModal('goal-modal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label>Period</label>
+          <select id="g-period">
+            <option value="Monthly">Monthly</option>
+            <option value="Quarterly">Quarterly</option>
+            <option value="Annual">Annual</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Goal Type</label>
+          <select id="g-type">
+            <option value="Sales Revenue">Sales Revenue ($)</option>
+            <option value="Units Sold">Units Sold</option>
+            <option value="New Accounts">New Accounts</option>
+            <option value="Demos">Product Demos</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Target</label>
+        <input type="number" id="g-target" placeholder="e.g. 25000">
+      </div>
+      <div class="form-group">
+        <label>Current Progress</label>
+        <input type="number" id="g-current" placeholder="e.g. 12000">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('goal-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGoal()">Save Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sale Modal -->
+<div class="modal-overlay" id="sale-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="sale-modal-title">Log Sale</div>
+      <button class="modal-close" onclick="closeModal('sale-modal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="s-date">
+        </div>
+        <div class="form-group">
+          <label>Commission Rate (%)</label>
+          <input type="number" id="s-rate" placeholder="e.g. 8" step="0.5">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Customer / Account</label>
+        <input type="text" id="s-customer" placeholder="e.g. Riverside Aquatics">
+      </div>
+      <div class="form-group">
+        <label>Product / Service</label>
+        <input type="text" id="s-product" placeholder="e.g. AquaShield Pro Treatment">
+      </div>
+      <div class="form-group">
+        <label>Sale Amount ($)</label>
+        <input type="number" id="s-amount" placeholder="e.g. 2500.00" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="s-notes" placeholder="Optional notes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('sale-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSale()">Log Sale</button>
+    </div>
+  </div>
+</div>
+
+<!-- Follow-Up Modal -->
+<div class="modal-overlay" id="followup-modal">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-header">
+      <div class="modal-title" id="followup-modal-title">Add Prospect</div>
+      <button class="modal-close" onclick="closeModal('followup-modal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label>Contact Name</label>
+          <input type="text" id="f-name" placeholder="e.g. Sarah Mitchell">
+        </div>
+        <div class="form-group">
+          <label>Company</label>
+          <input type="text" id="f-company" placeholder="e.g. Blue Lagoon Pool Co.">
+        </div>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="f-phone" placeholder="e.g. (555) 867-5309">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="f-email" placeholder="e.g. sarah@bluelagoon.com">
+        </div>
+      </div>
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f-status">
+            <option value="Hot">🔥 Hot</option>
+            <option value="Warm">☀️ Warm</option>
+            <option value="Cold">❄️ Cold</option>
+            <option value="Won">✅ Won</option>
+            <option value="Lost">✗ Lost</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Last Contact</label>
+          <input type="date" id="f-lastcontact">
+        </div>
+        <div class="form-group">
+          <label>Next Follow-Up</label>
+          <input type="date" id="f-nextdate">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Next Action</label>
+        <input type="text" id="f-nextaction" placeholder="e.g. Send product comparison sheet">
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="f-notes" placeholder="Notes about this prospect..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('followup-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveFollowup()">Save Prospect</button>
+    </div>
+  </div>
+</div>
+
+<!-- Training Modal -->
+<div class="modal-overlay" id="training-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="training-modal-title">Log Training Activity</div>
+      <button class="modal-close" onclick="closeModal('training-modal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="t-date">
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select id="t-type">
+            <option value="Demo">Product Demo</option>
+            <option value="Training">Training Session</option>
+            <option value="Certification">Certification</option>
+            <option value="Meeting">Team Meeting</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" id="t-desc" placeholder="e.g. AquaShield Pro demo at Riverside YMCA">
+      </div>
+      <div class="form-group">
+        <label>Hours</label>
+        <input type="number" id="t-hours" placeholder="e.g. 2.5" step="0.5" min="0">
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="t-notes" placeholder="Details, outcomes, follow-ups needed..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('training-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTraining()">Log Activity</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+// ============================================================
+// DATA & STORAGE
+// ============================================================
+const KEYS = {
+  goals: 'ag_goals',
+  sales: 'ag_sales',
+  followups: 'ag_followups',
+  training: 'ag_training',
+  settings: 'ag_settings'
+};
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || null; } catch { return null; }
+}
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+// ============================================================
+// SAMPLE DATA
+// ============================================================
+function seedData() {
+  const today = new Date();
+  const fmt = (d) => d.toISOString().split('T')[0];
+  const ago = (days) => { const d = new Date(today); d.setDate(d.getDate() - days); return fmt(d); };
+  const fut = (days) => { const d = new Date(today); d.setDate(d.getDate() + days); return fmt(d); };
+
+  // Settings
+  if (!load(KEYS.settings)) {
+    save(KEYS.settings, { name: 'Jordan Taylor', territory: 'Southeast Region', commissionDefault: 8 });
+  }
+
+  // Goals
+  if (!load(KEYS.goals)) {
+    save(KEYS.goals, [
+      { id: uid(), period: 'Monthly', type: 'Sales Revenue', target: 30000, current: 21750 },
+      { id: uid(), period: 'Monthly', type: 'New Accounts', target: 5, current: 3 },
+      { id: uid(), period: 'Monthly', type: 'Demos', target: 10, current: 8 },
+      { id: uid(), period: 'Quarterly', type: 'Sales Revenue', target: 90000, current: 67200 },
+      { id: uid(), period: 'Annual', type: 'Sales Revenue', target: 360000, current: 198500 },
+      { id: uid(), period: 'Annual', type: 'New Accounts', target: 40, current: 27 },
+    ]);
+  }
+
+  // Sales
+  if (!load(KEYS.sales)) {
+    save(KEYS.sales, [
+      { id: uid(), date: ago(2), customer: 'Riverside Aquatics Center', product: 'AquaShield Pro Treatment System', amount: 8500, commissionRate: 8, notes: 'Signed 12-month contract. Great upsell opportunity on maintenance.' },
+      { id: uid(), date: ago(8), customer: 'Sunbelt Pool & Spa', product: 'AquaGuard Chemical Bundle (6-mo)', amount: 4200, commissionRate: 8, notes: 'Repeat customer. Interested in commercial expansion.' },
+      { id: uid(), date: ago(15), customer: 'Lakewood HOA', product: 'AquaPure Filter Units x3', amount: 6750, commissionRate: 9, notes: 'Referred by Riverside. Potential for 2 more HOAs in area.' },
+      { id: uid(), date: ago(22), customer: 'Crystal Clear Pools', product: 'Monthly Treatment Plan', amount: 1800, commissionRate: 8, notes: '' },
+      { id: uid(), date: ago(35), customer: 'Blue Lagoon Resort', product: 'AquaGuard Commercial Suite', amount: 12400, commissionRate: 10, notes: 'Major account win. Full commercial package.' },
+      { id: uid(), date: ago(42), customer: 'Palmetto Swim Club', product: 'AquaShield Pro Treatment System', amount: 7200, commissionRate: 8, notes: '' },
+    ]);
+  }
+
+  // Follow-Ups
+  if (!load(KEYS.followups)) {
+    save(KEYS.followups, [
+      { id: uid(), name: 'Marcus Rivera', company: 'Tropical Pools LLC', phone: '(813) 555-0192', email: 'mrivera@tropicalpools.com', lastContact: ago(3), nextAction: 'Send AquaShield Pro quote for 3 commercial pools', nextDate: fut(1), status: 'Hot', notes: 'Very interested. Requested a detailed proposal. Budget ~$25k.' },
+      { id: uid(), name: 'Amanda Chen', company: 'Clearwater Community Center', phone: '(727) 555-0847', email: 'achen@cwcc.org', lastContact: ago(7), nextAction: 'Follow up on proposal sent last week', nextDate: ago(1), status: 'Warm', notes: 'Decision committee meets on Tuesdays. Needs board approval.' },
+      { id: uid(), name: 'Derek Simmons', company: 'Gulf Coast Hospitality', phone: '(941) 555-0333', email: 'dsimmons@gchospitality.com', lastContact: ago(14), nextAction: 'Schedule facility walkthrough demo', nextDate: fut(5), status: 'Hot', notes: 'Manages 4 hotel properties. All need pool treatment upgrade. HUGE potential.' },
+      { id: uid(), name: 'Patricia Wells', company: 'Sunset Ridge HOA', phone: '(863) 555-0521', email: 'pwells@sunsetridge.org', lastContact: ago(21), nextAction: 'Call to check on current provider contract end date', nextDate: ago(3), status: 'Warm', notes: 'Currently with competitor. Contract ends Q1 next year.' },
+      { id: uid(), name: 'Tom Becker', company: 'Becker Family Aquatics', phone: '(904) 555-0718', email: 'tom@beckeraquatics.com', lastContact: ago(45), nextAction: 'Re-engage — send updated product catalog', nextDate: ago(10), status: 'Cold', notes: 'Went quiet after initial call. Worth another try.' },
+      { id: uid(), name: 'Sarah Mitchell', company: 'Blue Lagoon Pool Co.', phone: '(407) 555-0294', email: 'sarah@bluelagoon.com', lastContact: ago(5), nextAction: 'Deliver signed contract and onboard', nextDate: fut(2), status: 'Won', notes: 'Closed! 12-month AquaGuard contract. Onboarding next week.' },
+    ]);
+  }
+
+  // Training
+  if (!load(KEYS.training)) {
+    save(KEYS.training, [
+      { id: uid(), date: ago(1), type: 'Demo', description: 'AquaShield Pro demo at Tropical Pools LLC', hours: 2, notes: 'Great reception. Marcus very engaged. Covered filtration and chemical dosing.' },
+      { id: uid(), date: ago(5), type: 'Certification', description: 'Certified Pool Operator (CPO) Refresher', hours: 8, notes: 'Annual recertification. Updated on new EPA chemical guidelines.' },
+      { id: uid(), date: ago(10), type: 'Training', description: 'AquaGuard Q4 Product Update Webinar', hours: 1.5, notes: 'Learned about new AquaPure 3.0 launch in Q1. Great selling point.' },
+      { id: uid(), date: ago(18), type: 'Demo', description: 'Product demo at Clearwater Community Center', hours: 3, notes: 'Showed full AquaGuard suite. Amanda was impressed with the water quality results.' },
+      { id: uid(), date: ago(25), type: 'Meeting', description: 'Regional CFI Team Sync — Southeast', hours: 2, notes: 'Q4 targets reviewed. Jordan ranked #2 in region. Discussed Blue Lagoon Resort strategy.' },
+    ]);
+  }
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+let currentView = 'dashboard';
+let charts = {};
+
+function showView(name, btnEl) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (btnEl) btnEl.classList.add('active');
+  currentView = name;
+  renderView(name);
+}
+
+function renderView(name) {
+  switch(name) {
+    case 'dashboard': renderDashboard(); break;
+    case 'goals': renderGoals(); break;
+    case 'commission': renderCommission(); break;
+    case 'followups': renderFollowups(); break;
+    case 'training': renderTraining(); break;
+    case 'reports': renderReports(); break;
+  }
+}
+
+// ============================================================
+// FORMATTING HELPERS
+// ============================================================
+const fmt$ = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const fmtDec = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtDate = (s) => { if (!s) return '—'; const d = new Date(s + 'T00:00:00'); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+const fmtDateShort = (s) => { if (!s) return '—'; const d = new Date(s + 'T00:00:00'); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+const today$ = () => new Date().toISOString().split('T')[0];
+const isOverdue = (dateStr) => dateStr && dateStr < today$();
+
+function getPct(current, target) {
+  if (!target) return 0;
+  return Math.min(100, Math.round((current / target) * 100));
+}
+function pctColor(pct) {
+  if (pct >= 80) return { cls: 'fill-green', text: 'text-green' };
+  if (pct >= 50) return { cls: 'fill-amber', text: 'text-amber' };
+  return { cls: 'fill-red', text: 'text-red' };
+}
+function typePrefix(type) {
+  const m = { 'Sales Revenue': '$', 'Units Sold': '', 'New Accounts': '', 'Demos': '' };
+  return m[type] || '';
+}
+function typeFormat(type, val) {
+  if (type === 'Sales Revenue') return fmt$(val);
+  return Number(val).toLocaleString();
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const settings = load(KEYS.settings) || {};
+  const sales = load(KEYS.sales) || [];
+  const goals = load(KEYS.goals) || [];
+  const followups = load(KEYS.followups) || [];
+
+  document.getElementById('dash-name').textContent = (settings.name || 'CFI').split(' ')[0];
+
+  const now = new Date();
+  const thisMonth = now.getMonth();
+  const thisYear = now.getFullYear();
+
+  const monthSales = sales.filter(s => {
+    const d = new Date(s.date);
+    return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+  });
+  const ytdSales = sales.filter(s => new Date(s.date).getFullYear() === thisYear);
+
+  const monthRevenue = monthSales.reduce((a, s) => a + Number(s.amount), 0);
+  const ytdRevenue = ytdSales.reduce((a, s) => a + Number(s.amount), 0);
+  const ytdCommission = ytdSales.reduce((a, s) => a + (Number(s.amount) * Number(s.commissionRate) / 100), 0);
+  const monthCommission = monthSales.reduce((a, s) => a + (Number(s.amount) * Number(s.commissionRate) / 100), 0);
+
+  const overdueFollowups = followups.filter(f => f.status !== 'Won' && f.status !== 'Lost' && isOverdue(f.nextDate));
+  const hotLeads = followups.filter(f => f.status === 'Hot').length;
+
+  // Revenue goal
+  const revGoal = goals.find(g => g.period === 'Monthly' && g.type === 'Sales Revenue');
+  const revPct = revGoal ? getPct(monthRevenue, revGoal.target) : null;
+
+  // KPI Cards
+  const kpiGrid = document.getElementById('kpi-grid');
+  kpiGrid.innerHTML = `
+    <div class="kpi-card blue">
+      <div class="kpi-label">Monthly Revenue</div>
+      <div class="kpi-value">${fmt$(monthRevenue)}</div>
+      <div class="kpi-sub">${revGoal ? `Goal: ${fmt$(revGoal.target)} (${revPct}%)` : 'No goal set'}</div>
+      <div class="kpi-icon">💰</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Monthly Commission</div>
+      <div class="kpi-value">${fmtDec(monthCommission)}</div>
+      <div class="kpi-sub">YTD: ${fmtDec(ytdCommission)}</div>
+      <div class="kpi-icon">💵</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">YTD Revenue</div>
+      <div class="kpi-value">${fmt$(ytdRevenue)}</div>
+      <div class="kpi-sub">${thisYear} total sales</div>
+      <div class="kpi-icon">📈</div>
+    </div>
+    <div class="kpi-card ${overdueFollowups.length > 0 ? 'red' : 'blue'}">
+      <div class="kpi-label">Overdue Follow-Ups</div>
+      <div class="kpi-value">${overdueFollowups.length}</div>
+      <div class="kpi-sub">Hot leads: ${hotLeads}</div>
+      <div class="kpi-icon">📞</div>
+    </div>
+  `;
+
+  // Update followup badge
+  const badge = document.getElementById('followup-badge');
+  if (overdueFollowups.length > 0) {
+    badge.style.display = 'inline';
+    badge.textContent = overdueFollowups.length;
+  } else {
+    badge.style.display = 'none';
+  }
+
+  // Sales chart
+  buildSalesChart(sales);
+  buildGoalChart(goals);
+
+  // Upcoming follow-ups panel
+  const upcoming = [...followups]
+    .filter(f => f.status !== 'Won' && f.status !== 'Lost')
+    .sort((a, b) => (a.nextDate || '').localeCompare(b.nextDate || ''))
+    .slice(0, 5);
+
+  const dashUpcoming = document.getElementById('dash-upcoming');
+  dashUpcoming.innerHTML = `<div class="card-title">Follow-Ups Due Soon</div>`;
+  if (upcoming.length === 0) {
+    dashUpcoming.innerHTML += `<div style="color:var(--text-muted);font-size:0.82rem;padding:8px 0;">No upcoming follow-ups.</div>`;
+  } else {
+    upcoming.forEach(f => {
+      const overdue = isOverdue(f.nextDate);
+      dashUpcoming.innerHTML += `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;">
+          <div>
+            <div style="font-size:0.85rem;font-weight:600;">${f.name}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">${f.company}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div style="font-size:0.72rem;color:${overdue ? 'var(--red)' : 'var(--text-muted)'};">
+              ${overdue ? '⚠ OVERDUE' : fmtDateShort(f.nextDate)}
+            </div>
+            <span class="status-badge status-${f.status.toLowerCase()}">${f.status}</span>
+          </div>
+        </div>`;
+    });
+  }
+
+  // Recent sales
+  const recentSales = [...sales].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  const dashRecent = document.getElementById('dash-recent-sales');
+  dashRecent.innerHTML = `<div class="card-title">Recent Sales</div>`;
+  if (recentSales.length === 0) {
+    dashRecent.innerHTML += `<div style="color:var(--text-muted);font-size:0.82rem;padding:8px 0;">No sales logged yet.</div>`;
+  } else {
+    recentSales.forEach(s => {
+      const comm = (Number(s.amount) * Number(s.commissionRate) / 100);
+      dashRecent.innerHTML += `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;">
+          <div>
+            <div style="font-size:0.85rem;font-weight:600;">${s.customer}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">${fmtDateShort(s.date)} · ${s.product}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div style="font-size:0.88rem;font-weight:700;color:var(--white);">${fmt$(s.amount)}</div>
+            <div style="font-size:0.72rem;color:var(--green);">+${fmtDec(comm)}</div>
+          </div>
+        </div>`;
+    });
+  }
+}
+
+function buildSalesChart(sales) {
+  const ctx = document.getElementById('salesChart').getContext('2d');
+  if (charts.sales) charts.sales.destroy();
+
+  // Last 6 months
+  const months = [];
+  const revenues = [];
+  const commissions = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const label = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+    months.push(label);
+    const m = d.getMonth(), y = d.getFullYear();
+    const ms = sales.filter(s => { const sd = new Date(s.date); return sd.getMonth() === m && sd.getFullYear() === y; });
+    revenues.push(ms.reduce((a, s) => a + Number(s.amount), 0));
+    commissions.push(ms.reduce((a, s) => a + Number(s.amount) * Number(s.commissionRate) / 100, 0));
+  }
+
+  charts.sales = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'Revenue', data: revenues, backgroundColor: 'rgba(0,119,182,0.7)', borderColor: '#0077B6', borderWidth: 1, borderRadius: 4 },
+        { label: 'Commission', data: commissions, backgroundColor: 'rgba(6,214,160,0.7)', borderColor: '#06D6A0', borderWidth: 1, borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#8899aa', font: { size: 11 } } }, tooltip: {
+        callbacks: { label: ctx => ' ' + fmt$(ctx.raw) }
+      }},
+      scales: {
+        x: { ticks: { color: '#8899aa', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#8899aa', font: { size: 11 }, callback: v => '$' + (v >= 1000 ? (v/1000).toFixed(0)+'k' : v) }, grid: { color: 'rgba(255,255,255,0.04)' } }
+      }
+    }
+  });
+}
+
+function buildGoalChart(goals) {
+  const ctx = document.getElementById('goalChart').getContext('2d');
+  if (charts.goal) charts.goal.destroy();
+  const monthly = goals.filter(g => g.period === 'Monthly');
+  if (!monthly.length) { return; }
+  charts.goal = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: monthly.map(g => g.type),
+      datasets: [{
+        data: monthly.map(g => getPct(g.current, g.target)),
+        backgroundColor: ['rgba(0,180,216,0.8)', 'rgba(6,214,160,0.8)', 'rgba(255,183,3,0.8)', 'rgba(0,119,182,0.8)'],
+        borderColor: '#112240', borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#8899aa', font: { size: 11 }, padding: 12 } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}%` } }
+      },
+      cutout: '60%'
+    }
+  });
+}
+
+// ============================================================
+// GOALS
+// ============================================================
+let editingGoalId = null;
+
+function renderGoals() {
+  const goals = load(KEYS.goals) || [];
+  const grid = document.getElementById('goals-grid');
+  if (!goals.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="icon">🎯</div><p>No goals set yet. Add your first goal to start tracking.</p><button class="btn btn-primary" onclick="openModal('goal-modal')">Add Goal</button></div>`;
+    return;
+  }
+  const order = ['Monthly', 'Quarterly', 'Annual'];
+  const sorted = [...goals].sort((a, b) => order.indexOf(a.period) - order.indexOf(b.period));
+  grid.innerHTML = sorted.map(g => {
+    const pct = getPct(g.current, g.target);
+    const col = pctColor(pct);
+    const formatted_current = typeFormat(g.type, g.current);
+    const formatted_target = typeFormat(g.type, g.target);
+    return `
+      <div class="goal-card">
+        <div class="goal-header">
+          <div>
+            <div class="goal-type">${g.type}</div>
+            <div class="goal-period">${g.period}</div>
+          </div>
+          <div class="${col.text}" style="font-size:1.3rem;font-weight:800;">${pct}%</div>
+        </div>
+        <div class="goal-amounts">
+          <div class="goal-current ${col.text}">${formatted_current}</div>
+          <div class="goal-target">/ ${formatted_target}</div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill ${col.cls}" style="width:${pct}%"></div></div>
+        <div class="goal-pct ${col.text}" style="margin-top:6px;">
+          ${pct >= 80 ? '✓ On Track' : pct >= 50 ? '⚠ At Risk' : '✗ Behind'} · ${formatted_target - g.current > 0 ? typeFormat(g.type, g.target - g.current) + ' remaining' : 'Goal reached!'}
+        </div>
+        <div class="goal-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editGoal('${g.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteGoal('${g.id}')">Delete</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  // Pre-fill dates
+  if (id === 'sale-modal' && !document.getElementById('s-date').value) {
+    document.getElementById('s-date').value = today$();
+    const s = load(KEYS.settings) || {};
+    document.getElementById('s-rate').value = s.commissionDefault || 8;
+  }
+  if (id === 'training-modal' && !document.getElementById('t-date').value) {
+    document.getElementById('t-date').value = today$();
+  }
+  if (id === 'followup-modal') {
+    if (!document.getElementById('f-lastcontact').value) document.getElementById('f-lastcontact').value = today$();
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  editingGoalId = null; editingSaleId = null; editingFollowupId = null; editingTrainingId = null;
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+
+function editGoal(id) {
+  const goals = load(KEYS.goals) || [];
+  const g = goals.find(x => x.id === id);
+  if (!g) return;
+  editingGoalId = id;
+  document.getElementById('goal-modal-title').textContent = 'Edit Goal';
+  document.getElementById('g-period').value = g.period;
+  document.getElementById('g-type').value = g.type;
+  document.getElementById('g-target').value = g.target;
+  document.getElementById('g-current').value = g.current;
+  openModal('goal-modal');
+}
+
+function saveGoal() {
+  const period = document.getElementById('g-period').value;
+  const type = document.getElementById('g-type').value;
+  const target = parseFloat(document.getElementById('g-target').value);
+  const current = parseFloat(document.getElementById('g-current').value) || 0;
+  if (!target) { toast('Please enter a target value.', 'error'); return; }
+  const goals = load(KEYS.goals) || [];
+  if (editingGoalId) {
+    const i = goals.findIndex(g => g.id === editingGoalId);
+    if (i !== -1) goals[i] = { ...goals[i], period, type, target, current };
+  } else {
+    goals.push({ id: uid(), period, type, target, current });
+  }
+  save(KEYS.goals, goals);
+  closeModal('goal-modal');
+  resetGoalForm();
+  renderGoals();
+  toast('Goal saved!');
+}
+
+function deleteGoal(id) {
+  if (!confirm('Delete this goal?')) return;
+  const goals = (load(KEYS.goals) || []).filter(g => g.id !== id);
+  save(KEYS.goals, goals);
+  renderGoals();
+  toast('Goal deleted.', 'warning');
+}
+
+function resetGoalForm() {
+  ['g-period','g-type','g-target','g-current'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el.tagName === 'INPUT') el.value = '';
+  });
+  document.getElementById('goal-modal-title').textContent = 'Add Goal';
+}
+
+// ============================================================
+// COMMISSION
+// ============================================================
+let editingSaleId = null;
+let followupFilter = 'all';
+
+function renderCommission() {
+  const sales = load(KEYS.sales) || [];
+  const now = new Date();
+
+  // Populate month filter
+  const filterEl = document.getElementById('comm-filter-month');
+  const months = [...new Set(sales.map(s => s.date.slice(0, 7)))].sort().reverse();
+  const existing = filterEl.value;
+  filterEl.innerHTML = '<option value="all">All Time</option>' +
+    months.map(m => {
+      const d = new Date(m + '-01');
+      const label = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      return `<option value="${m}" ${m === existing ? 'selected' : ''}>${label}</option>`;
+    }).join('');
+  if (!existing) filterEl.value = 'all';
+
+  const filterVal = filterEl.value;
+  const filtered = filterVal === 'all' ? sales : sales.filter(s => s.date.startsWith(filterVal));
+
+  // Summary stats
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const monthSales = sales.filter(s => s.date.startsWith(thisMonth));
+  const ytdSales = sales.filter(s => s.date.startsWith(String(now.getFullYear())));
+
+  const monthComm = monthSales.reduce((a, s) => a + Number(s.amount) * Number(s.commissionRate) / 100, 0);
+  const ytdComm = ytdSales.reduce((a, s) => a + Number(s.amount) * Number(s.commissionRate) / 100, 0);
+  const totalRevenue = filtered.reduce((a, s) => a + Number(s.amount), 0);
+  const totalComm = filtered.reduce((a, s) => a + Number(s.amount) * Number(s.commissionRate) / 100, 0);
+
+  document.getElementById('comm-summary').innerHTML = `
+    <div class="comm-stat"><div class="comm-stat-val text-green">${fmtDec(monthComm)}</div><div class="comm-stat-label">This Month</div></div>
+    <div class="comm-stat"><div class="comm-stat-val text-teal">${fmtDec(ytdComm)}</div><div class="comm-stat-label">YTD Commission</div></div>
+    <div class="comm-stat"><div class="comm-stat-val" style="color:var(--white);">${fmtDec(totalRevenue)}</div><div class="comm-stat-label">Revenue (Shown)</div></div>
+    <div class="comm-stat"><div class="comm-stat-val" style="color:var(--amber);">${fmtDec(totalComm)}</div><div class="comm-stat-label">Commission (Shown)</div></div>
+  `;
+
+  // Paycheck calc
+  calcPaycheck();
+
+  // Table
+  const tbody = document.getElementById('sales-tbody');
+  const sorted = [...filtered].sort((a, b) => b.date.localeCompare(a.date));
+  if (!sorted.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:32px;">No sales entries for selected period.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = sorted.map(s => {
+    const comm = Number(s.amount) * Number(s.commissionRate) / 100;
+    return `<tr>
+      <td style="color:var(--text-muted);white-space:nowrap;">${fmtDateShort(s.date)}</td>
+      <td style="font-weight:600;">${s.customer}</td>
+      <td style="color:var(--text-muted);font-size:0.8rem;">${s.product}</td>
+      <td class="text-right fw-700">${fmt$(s.amount)}</td>
+      <td class="text-right text-muted">${s.commissionRate}%</td>
+      <td class="text-right fw-700 text-green">${fmtDec(comm)}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-secondary btn-sm btn-icon" onclick="editSale('${s.id}')" title="Edit">✎</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="deleteSale('${s.id}')" title="Delete" style="margin-left:4px;">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function calcPaycheck() {
+  const sales = load(KEYS.sales) || [];
+  const base = parseFloat(document.getElementById('calc-base').value) || 0;
+  const period = document.getElementById('calc-period').value;
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const thisQ = Math.floor(now.getMonth() / 3);
+
+  let filtered;
+  if (period === 'month') {
+    filtered = sales.filter(s => s.date.startsWith(thisMonth));
+  } else if (period === 'quarter') {
+    filtered = sales.filter(s => {
+      const d = new Date(s.date); return d.getFullYear() === now.getFullYear() && Math.floor(d.getMonth()/3) === thisQ;
+    });
+  } else {
+    filtered = sales.filter(s => new Date(s.date).getFullYear() === now.getFullYear());
+  }
+
+  const comm = filtered.reduce((a, s) => a + Number(s.amount) * Number(s.commissionRate) / 100, 0);
+  document.getElementById('calc-comm').textContent = fmtDec(comm);
+  document.getElementById('calc-base-show').textContent = fmtDec(base);
+  document.getElementById('calc-total').textContent = fmtDec(base + comm);
+}
+
+function editSale(id) {
+  const sales = load(KEYS.sales) || [];
+  const s = sales.find(x => x.id === id);
+  if (!s) return;
+  editingSaleId = id;
+  document.getElementById('sale-modal-title').textContent = 'Edit Sale';
+  document.getElementById('s-date').value = s.date;
+  document.getElementById('s-customer').value = s.customer;
+  document.getElementById('s-product').value = s.product;
+  document.getElementById('s-amount').value = s.amount;
+  document.getElementById('s-rate').value = s.commissionRate;
+  document.getElementById('s-notes').value = s.notes || '';
+  openModal('sale-modal');
+}
+
+function saveSale() {
+  const date = document.getElementById('s-date').value;
+  const customer = document.getElementById('s-customer').value.trim();
+  const product = document.getElementById('s-product').value.trim();
+  const amount = parseFloat(document.getElementById('s-amount').value);
+  const commissionRate = parseFloat(document.getElementById('s-rate').value);
+  const notes = document.getElementById('s-notes').value.trim();
+  if (!date || !customer || !amount) { toast('Please fill in required fields.', 'error'); return; }
+  const sales = load(KEYS.sales) || [];
+  if (editingSaleId) {
+    const i = sales.findIndex(s => s.id === editingSaleId);
+    if (i !== -1) sales[i] = { ...sales[i], date, customer, product, amount, commissionRate, notes };
+  } else {
+    sales.push({ id: uid(), date, customer, product, amount, commissionRate: commissionRate || 8, notes });
+    // Update revenue goal if monthly
+    updateGoalProgress('Monthly', 'Sales Revenue', amount);
+  }
+  save(KEYS.sales, sales);
+  closeModal('sale-modal');
+  resetSaleForm();
+  renderCommission();
+  toast('Sale logged!');
+}
+
+function updateGoalProgress(period, type, amount) {
+  const goals = load(KEYS.goals) || [];
+  const g = goals.find(x => x.period === period && x.type === type);
+  if (g) { g.current = (g.current || 0) + amount; save(KEYS.goals, goals); }
+}
+
+function deleteSale(id) {
+  if (!confirm('Delete this sale entry?')) return;
+  const sales = (load(KEYS.sales) || []).filter(s => s.id !== id);
+  save(KEYS.sales, sales);
+  renderCommission();
+  toast('Sale deleted.', 'warning');
+}
+
+function resetSaleForm() {
+  ['s-date','s-customer','s-product','s-amount','s-rate','s-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('sale-modal-title').textContent = 'Log Sale';
+}
+
+// ============================================================
+// FOLLOW-UPS
+// ============================================================
+let editingFollowupId = null;
+
+function setFollowupFilter(f, btn) {
+  followupFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFollowups();
+}
+
+function renderFollowups() {
+  const followups = load(KEYS.followups) || [];
+  const list = document.getElementById('followups-list');
+
+  // Overdue count for filter btn
+  const overdueCount = followups.filter(f => f.status !== 'Won' && f.status !== 'Lost' && isOverdue(f.nextDate)).length;
+  const overdueBtn = document.getElementById('overdue-filter-btn');
+  overdueBtn.textContent = `⚠️ Overdue${overdueCount > 0 ? ' (' + overdueCount + ')' : ''}`;
+
+  let filtered = followups;
+  if (followupFilter === 'overdue') {
+    filtered = followups.filter(f => f.status !== 'Won' && f.status !== 'Lost' && isOverdue(f.nextDate));
+  } else if (followupFilter !== 'all') {
+    filtered = followups.filter(f => f.status === followupFilter);
+  }
+
+  // Sort: overdue first, then by nextDate
+  filtered = [...filtered].sort((a, b) => {
+    const aOvr = isOverdue(a.nextDate) ? 0 : 1;
+    const bOvr = isOverdue(b.nextDate) ? 0 : 1;
+    if (aOvr !== bOvr) return aOvr - bOvr;
+    return (a.nextDate || '').localeCompare(b.nextDate || '');
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">👋</div><p>No prospects in this category.</p><button class="btn btn-primary" onclick="openModal('followup-modal')">Add Prospect</button></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(f => {
+    const overdue = f.status !== 'Won' && f.status !== 'Lost' && isOverdue(f.nextDate);
+    const statusClass = `status-${f.status.toLowerCase()}`;
+    return `
+      <div class="followup-card ${overdue ? 'overdue' : ''}">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="followup-name">${f.name}</div>
+            <span class="status-badge ${statusClass}">${f.status}</span>
+            ${overdue ? '<span class="overdue-label">⚠ OVERDUE</span>' : ''}
+          </div>
+          <div class="followup-company">${f.company}</div>
+          <div class="followup-meta">
+            ${f.phone ? `<div class="followup-meta-item">📞 ${f.phone}</div>` : ''}
+            ${f.email ? `<div class="followup-meta-item">✉ ${f.email}</div>` : ''}
+            ${f.lastContact ? `<div class="followup-meta-item">Last: ${fmtDateShort(f.lastContact)}</div>` : ''}
+            ${f.nextDate ? `<div class="followup-meta-item" style="color:${overdue ? 'var(--red)' : 'var(--text-muted)'};">Next: ${fmtDateShort(f.nextDate)}</div>` : ''}
+          </div>
+          ${f.nextAction ? `<div class="followup-action-text">→ ${f.nextAction}</div>` : ''}
+          ${f.notes ? `<div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">${f.notes}</div>` : ''}
+        </div>
+        <div class="followup-actions">
+          <button class="btn btn-secondary btn-sm btn-icon" onclick="editFollowup('${f.id}')" title="Edit">✎</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="deleteFollowup('${f.id}')" title="Delete">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function editFollowup(id) {
+  const followups = load(KEYS.followups) || [];
+  const f = followups.find(x => x.id === id);
+  if (!f) return;
+  editingFollowupId = id;
+  document.getElementById('followup-modal-title').textContent = 'Edit Prospect';
+  document.getElementById('f-name').value = f.name || '';
+  document.getElementById('f-company').value = f.company || '';
+  document.getElementById('f-phone').value = f.phone || '';
+  document.getElementById('f-email').value = f.email || '';
+  document.getElementById('f-status').value = f.status || 'Warm';
+  document.getElementById('f-lastcontact').value = f.lastContact || '';
+  document.getElementById('f-nextdate').value = f.nextDate || '';
+  document.getElementById('f-nextaction').value = f.nextAction || '';
+  document.getElementById('f-notes').value = f.notes || '';
+  openModal('followup-modal');
+}
+
+function saveFollowup() {
+  const name = document.getElementById('f-name').value.trim();
+  const company = document.getElementById('f-company').value.trim();
+  if (!name) { toast('Contact name is required.', 'error'); return; }
+  const data = {
+    name, company,
+    phone: document.getElementById('f-phone').value.trim(),
+    email: document.getElementById('f-email').value.trim(),
+    status: document.getElementById('f-status').value,
+    lastContact: document.getElementById('f-lastcontact').value,
+    nextDate: document.getElementById('f-nextdate').value,
+    nextAction: document.getElementById('f-nextaction').value.trim(),
+    notes: document.getElementById('f-notes').value.trim()
+  };
+  const followups = load(KEYS.followups) || [];
+  if (editingFollowupId) {
+    const i = followups.findIndex(f => f.id === editingFollowupId);
+    if (i !== -1) followups[i] = { ...followups[i], ...data };
+  } else {
+    followups.push({ id: uid(), ...data });
+  }
+  save(KEYS.followups, followups);
+  closeModal('followup-modal');
+  resetFollowupForm();
+  renderFollowups();
+  toast('Prospect saved!');
+}
+
+function deleteFollowup(id) {
+  if (!confirm('Delete this prospect?')) return;
+  save(KEYS.followups, (load(KEYS.followups) || []).filter(f => f.id !== id));
+  renderFollowups();
+  toast('Prospect deleted.', 'warning');
+}
+
+function resetFollowupForm() {
+  ['f-name','f-company','f-phone','f-email','f-lastcontact','f-nextdate','f-nextaction','f-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-status').value = 'Hot';
+  document.getElementById('followup-modal-title').textContent = 'Add Prospect';
+}
+
+// ============================================================
+// TRAINING
+// ============================================================
+let editingTrainingId = null;
+
+function renderTraining() {
+  const training = load(KEYS.training) || [];
+  const sorted = [...training].sort((a, b) => b.date.localeCompare(a.date));
+  const totalHours = training.reduce((a, t) => a + Number(t.hours), 0);
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const monthActivities = training.filter(t => t.date.startsWith(thisMonth));
+  const monthHours = monthActivities.reduce((a, t) => a + Number(t.hours), 0);
+  const demosCount = training.filter(t => t.type === 'Demo').length;
+  const certCount = training.filter(t => t.type === 'Certification').length;
+
+  document.getElementById('training-stats').innerHTML = `
+    <div class="comm-stat"><div class="comm-stat-val text-teal">${totalHours.toFixed(1)}</div><div class="comm-stat-label">Total Hours</div></div>
+    <div class="comm-stat"><div class="comm-stat-val" style="color:var(--white);">${training.length}</div><div class="comm-stat-label">Total Activities</div></div>
+    <div class="comm-stat"><div class="comm-stat-val text-green">${monthHours.toFixed(1)}</div><div class="comm-stat-label">This Month (hrs)</div></div>
+    <div class="comm-stat"><div class="comm-stat-val" style="color:var(--amber);">${demosCount}</div><div class="comm-stat-label">Product Demos</div></div>
+    <div class="comm-stat"><div class="comm-stat-val" style="color:var(--teal);">${certCount}</div><div class="comm-stat-label">Certifications</div></div>
+  `;
+
+  const list = document.getElementById('training-list');
+  if (!sorted.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">📚</div><p>No training activities logged yet.</p><button class="btn btn-primary" onclick="openModal('training-modal')">Log Activity</button></div>`;
+    return;
+  }
+
+  const typeClassMap = { Demo: 'type-demo', Training: 'type-training', Certification: 'type-cert', Meeting: 'type-meeting' };
+  list.innerHTML = sorted.map(t => {
+    const d = new Date(t.date + 'T00:00:00');
+    const month = d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+    const day = d.getDate();
+    return `
+      <div class="training-card">
+        <div class="training-date-box">
+          <div class="training-month">${month}</div>
+          <div class="training-day">${day}</div>
+        </div>
+        <div>
+          <span class="training-type-badge ${typeClassMap[t.type] || 'type-meeting'}">${t.type}</span>
+          <div class="training-desc">${t.description}</div>
+          ${t.notes ? `<div class="training-notes">${t.notes}</div>` : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0;">
+          <div class="training-hours">⏱ ${t.hours}h</div>
+          <button class="btn btn-secondary btn-sm btn-icon" onclick="editTraining('${t.id}')" title="Edit">✎</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="deleteTraining('${t.id}')" title="Delete">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function editTraining(id) {
+  const training = load(KEYS.training) || [];
+  const t = training.find(x => x.id === id);
+  if (!t) return;
+  editingTrainingId = id;
+  document.getElementById('training-modal-title').textContent = 'Edit Activity';
+  document.getElementById('t-date').value = t.date;
+  document.getElementById('t-type').value = t.type;
+  document.getElementById('t-desc').value = t.description;
+  document.getElementById('t-hours').value = t.hours;
+  document.getElementById('t-notes').value = t.notes || '';
+  openModal('training-modal');
+}
+
+function saveTraining() {
+  const date = document.getElementById('t-date').value;
+  const type = document.getElementById('t-type').value;
+  const description = document.getElementById('t-desc').value.trim();
+  const hours = parseFloat(document.getElementById('t-hours').value) || 0;
+  const notes = document.getElementById('t-notes').value.trim();
+  if (!date || !description) { toast('Please fill in required fields.', 'error'); return; }
+  const training = load(KEYS.training) || [];
+  if (editingTrainingId) {
+    const i = training.findIndex(t => t.id === editingTrainingId);
+    if (i !== -1) training[i] = { ...training[i], date, type, description, hours, notes };
+  } else {
+    training.push({ id: uid(), date, type, description, hours, notes });
+  }
+  save(KEYS.training, training);
+  closeModal('training-modal');
+  resetTrainingForm();
+  renderTraining();
+  toast('Activity logged!');
+}
+
+function deleteTraining(id) {
+  if (!confirm('Delete this training entry?')) return;
+  save(KEYS.training, (load(KEYS.training) || []).filter(t => t.id !== id));
+  renderTraining();
+  toast('Entry deleted.', 'warning');
+}
+
+function resetTrainingForm() {
+  ['t-date','t-desc','t-hours','t-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('t-type').value = 'Demo';
+  document.getElementById('training-modal-title').textContent = 'Log Training Activity';
+}
+
+// ============================================================
+// REPORTS
+// ============================================================
+function renderReports() {
+  const sales = load(KEYS.sales) || [];
+  const goals = load(KEYS.goals) || [];
+  const training = load(KEYS.training) || [];
+  const followups = load(KEYS.followups) || [];
+  const now = new Date();
+  const thisMonth = now.getMonth();
+  const lastMonth = thisMonth === 0 ? 11 : thisMonth - 1;
+  const thisYear = now.getFullYear();
+  const lastMonthYear = thisMonth === 0 ? thisYear - 1 : thisYear;
+
+  const filterMonth = (m, y) => sales.filter(s => { const d = new Date(s.date); return d.getMonth() === m && d.getFullYear() === y; });
+  const thisMo = filterMonth(thisMonth, thisYear);
+  const lastMo = filterMonth(lastMonth, lastMonthYear);
+  const ytd = sales.filter(s => new Date(s.date).getFullYear() === thisYear);
+
+  const revenue = (arr) => arr.reduce((a, s) => a + Number(s.amount), 0);
+  const commission = (arr) => arr.reduce((a, s) => a + Number(s.amount) * Number(s.commissionRate) / 100, 0);
+
+  const thisRev = revenue(thisMo), lastRev = revenue(lastMo);
+  const thisComm = commission(thisMo), lastComm = commission(lastMo);
+  const ytdRev = revenue(ytd), ytdComm = commission(ytd);
+
+  const monthLabel = now.toLocaleDateString('en-US', { month: 'long' });
+  const lastLabel = new Date(lastMonthYear, lastMonth).toLocaleDateString('en-US', { month: 'long' });
+  document.getElementById('report-period-label').textContent = `${monthLabel} ${thisYear} vs ${lastLabel}`;
+
+  const wonCount = followups.filter(f => f.status === 'Won').length;
+  const lostCount = followups.filter(f => f.status === 'Lost').length;
+  const winRate = (wonCount + lostCount) > 0 ? Math.round(wonCount / (wonCount + lostCount) * 100) : 0;
+
+  const revGoal = goals.find(g => g.period === 'Monthly' && g.type === 'Sales Revenue');
+  const revPct = revGoal ? getPct(thisRev, revGoal.target) : null;
+
+  const changeArrow = (a, b) => {
+    if (b === 0) return '';
+    const pct = Math.round((a - b) / b * 100);
+    const col = a >= b ? 'var(--green)' : 'var(--red)';
+    const sign = a >= b ? '+' : '';
+    return `<span style="color:${col};font-size:0.72rem;font-weight:600;margin-left:6px;">${sign}${pct}%</span>`;
+  };
+
+  const grid = document.getElementById('reports-grid');
+  grid.innerHTML = `
+    <div class="card">
+      <div class="card-title">This Month vs Last Month</div>
+      <div class="compare-row">
+        <div class="compare-label">Revenue</div>
+        <div class="compare-vals">
+          <div class="compare-val"><div class="v">${fmt$(lastRev)}</div><div class="l">${lastLabel}</div></div>
+          <div class="compare-val"><div class="v">${fmt$(thisRev)} ${changeArrow(thisRev, lastRev)}</div><div class="l">${monthLabel}</div></div>
+        </div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-label">Commission</div>
+        <div class="compare-vals">
+          <div class="compare-val"><div class="v">${fmtDec(lastComm)}</div><div class="l">${lastLabel}</div></div>
+          <div class="compare-val"><div class="v">${fmtDec(thisComm)} ${changeArrow(thisComm, lastComm)}</div><div class="l">${monthLabel}</div></div>
+        </div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-label">Sales Count</div>
+        <div class="compare-vals">
+          <div class="compare-val"><div class="v">${lastMo.length}</div><div class="l">${lastLabel}</div></div>
+          <div class="compare-val"><div class="v">${thisMo.length} ${changeArrow(thisMo.length, lastMo.length)}</div><div class="l">${monthLabel}</div></div>
+        </div>
+      </div>
+      ${revGoal ? `
+      <div class="compare-row">
+        <div class="compare-label">Goal Attainment</div>
+        <div style="text-align:right;">
+          <div style="font-size:1.1rem;font-weight:700;color:${revPct>=80?'var(--green)':revPct>=50?'var(--amber)':'var(--red)'};">${revPct}%</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);">of ${fmt$(revGoal.target)} goal</div>
+        </div>
+      </div>` : ''}
+    </div>
+
+    <div class="card">
+      <div class="card-title">YTD Summary</div>
+      <div class="compare-row">
+        <div class="compare-label">Total Revenue</div>
+        <div class="compare-val"><div class="v text-teal">${fmt$(ytdRev)}</div></div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-label">Total Commission</div>
+        <div class="compare-val"><div class="v text-green">${fmtDec(ytdComm)}</div></div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-label">Sales Transactions</div>
+        <div class="compare-val"><div class="v">${ytd.length}</div></div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-label">Win Rate</div>
+        <div class="compare-val"><div class="v" style="color:${winRate>=50?'var(--green)':'var(--amber)'};">${winRate}%</div></div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-label">Active Prospects</div>
+        <div class="compare-val"><div class="v">${followups.filter(f=>f.status==='Hot'||f.status==='Warm').length}</div></div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-label">Training Hours (YTD)</div>
+        <div class="compare-val"><div class="v text-teal">${training.filter(t=>t.date.startsWith(String(thisYear))).reduce((a,t)=>a+Number(t.hours),0).toFixed(1)}h</div></div>
+      </div>
+    </div>
+  `;
+
+  // Commission trend chart
+  buildCommTrendChart(sales);
+}
+
+function buildCommTrendChart(sales) {
+  const ctx = document.getElementById('commTrendChart').getContext('2d');
+  if (charts.commTrend) charts.commTrend.destroy();
+  const now = new Date();
+  const months = [], comms = [], revs = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push(d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }));
+    const m = d.getMonth(), y = d.getFullYear();
+    const ms = sales.filter(s => { const sd = new Date(s.date); return sd.getMonth()===m && sd.getFullYear()===y; });
+    comms.push(ms.reduce((a,s)=>a+Number(s.amount)*Number(s.commissionRate)/100,0));
+    revs.push(ms.reduce((a,s)=>a+Number(s.amount),0));
+  }
+  charts.commTrend = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'Revenue', data: revs, borderColor: '#0077B6', backgroundColor: 'rgba(0,119,182,0.1)', tension: 0.4, fill: true, pointBackgroundColor: '#0077B6', pointRadius: 4 },
+        { label: 'Commission', data: comms, borderColor: '#06D6A0', backgroundColor: 'rgba(6,214,160,0.1)', tension: 0.4, fill: true, pointBackgroundColor: '#06D6A0', pointRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#8899aa', font: { size: 11 } } }, tooltip: { callbacks: { label: ctx => ' ' + fmt$(ctx.raw) } } },
+      scales: {
+        x: { ticks: { color: '#8899aa', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#8899aa', font: { size: 11 }, callback: v => '$' + (v>=1000?(v/1000).toFixed(0)+'k':v) }, grid: { color: 'rgba(255,255,255,0.04)' } }
+      }
+    }
+  });
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function toggleSettings() {
+  const panel = document.getElementById('settings-panel');
+  const open = panel.classList.toggle('open');
+  if (open) {
+    const s = load(KEYS.settings) || {};
+    document.getElementById('s-name').value = s.name || '';
+    document.getElementById('s-territory').value = s.territory || '';
+    document.getElementById('s-commission').value = s.commissionDefault || 8;
+  }
+}
+
+function saveSettings() {
+  const settings = {
+    name: document.getElementById('s-name').value.trim() || 'CFI Rep',
+    territory: document.getElementById('s-territory').value.trim(),
+    commissionDefault: parseFloat(document.getElementById('s-commission').value) || 8
+  };
+  save(KEYS.settings, settings);
+  document.getElementById('header-name').textContent = settings.name;
+  toggleSettings();
+  toast('Settings saved!');
+}
+
+function resetAllData() {
+  if (!confirm('Are you sure? This will delete ALL data and reload sample data.')) return;
+  Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+  seedData();
+  location.reload();
+}
+
+// ============================================================
+// TOAST NOTIFICATIONS
+// ============================================================
+function toast(msg, type = 'success') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icons = { success: '✓', error: '✕', warning: '⚠' };
+  el.innerHTML = `<span style="font-size:1rem;">${icons[type]||'✓'}</span> ${msg}`;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.animation = 'slideOut 0.3s ease forwards';
+    setTimeout(() => el.remove(), 300);
+  }, 3000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  // Seed data if first load
+  seedData();
+
+  // Set header info
+  const settings = load(KEYS.settings) || {};
+  document.getElementById('header-name').textContent = settings.name || 'CFI Rep';
+  const now = new Date();
+  document.getElementById('header-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  document.getElementById('dash-subtitle').textContent = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + ' · ' + (settings.territory || '');
+
+  // Render initial view
+  renderDashboard();
+
+  // Keyboard: Escape closes modals/settings
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+      document.getElementById('settings-panel').classList.remove('open');
+    }
+  });
+}
+
+init();
+</script>
+</body>
+</html>
