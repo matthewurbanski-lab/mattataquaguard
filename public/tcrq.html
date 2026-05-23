@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TCRQ 2.0 — Urbanski</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'Segoe UI', sans-serif; background: #0F1C33; color: #fff; min-height: 100vh; }
+  .header { background: #1B2A4A; padding: 16px 20px; border-bottom: 2px solid #E0257B; }
+  .header h1 { color: #E0257B; font-size: 1.2rem; }
+  .header p { color: #9CA3AF; font-size: 0.8rem; margin-top: 2px; }
+  .container { padding: 16px; max-width: 600px; margin: 0 auto; }
+  .section { background: #1B2A4A; border-radius: 12px; padding: 16px; margin-bottom: 14px; border: 1px solid #2A3F6F; }
+  .section h2 { color: #7EC8E3; font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .q { margin-bottom: 12px; }
+  .q-text { color: #E5E7EB; font-size: 0.9rem; margin-bottom: 6px; line-height: 1.4; }
+  .q-tip { color: #6B7280; font-size: 0.75rem; font-style: italic; margin-top: 4px; }
+  .badge { display: inline-block; background: #E0257B; color: #fff; border-radius: 6px; padding: 2px 8px; font-size: 0.7rem; font-weight: 700; margin-right: 6px; }
+  .badge.blue { background: #1D4ED8; }
+  .badge.green { background: #059669; }
+  .score-btn { background: #E0257B; color: #fff; border: none; border-radius: 10px; padding: 12px 20px; font-size: 0.9rem; font-weight: 700; width: 100%; cursor: pointer; margin-top: 8px; }
+  .score-display { background: #0F1C33; border-radius: 10px; padding: 14px; text-align: center; margin-top: 12px; border: 1px solid #E0257B; }
+  .score-num { font-size: 2.5rem; font-weight: 900; color: #E0257B; }
+  input[type=range] { width: 100%; accent-color: #E0257B; }
+  .slider-row { display: flex; justify-content: space-between; color: #6B7280; font-size: 0.75rem; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>TCRQ 2.0 — Trust, Concern, Readiness, Qualification</h1>
+  <p>Urbanski Closing Framework — AquaGuard North Marietta</p>
+</div>
+<div class="container">
+  <div class="section">
+    <h2><span class="badge">T</span> Trust</h2>
+    <div class="q">
+      <div class="q-text">1. "Have you heard of AquaGuard before today?"</div>
+      <div class="q-tip">If no — credibility bridge: "We've protected 50,000+ Atlanta-area homes since 1996."</div>
+    </div>
+    <div class="q">
+      <div class="q-text">2. Comfort level moving forward with a new company (1-10)</div>
+      <input type="range" id="trust" min="1" max="10" value="7">
+      <div class="slider-row"><span>1 - Not at all</span><span id="trustVal">7</span><span>10 - Very</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <h2><span class="badge blue">C</span> Concern</h2>
+    <div class="q">
+      <div class="q-text">3. "What's your biggest concern about your water intrusion issue?"</div>
+      <div class="q-tip">Listen for: damage, mold, resale, foundation, family health</div>
+    </div>
+    <div class="q">
+      <div class="q-text">4. Concern level (1-10)</div>
+      <input type="range" id="concern" min="1" max="10" value="7">
+      <div class="slider-row"><span>1 - Low</span><span id="concernVal">7</span><span>10 - Critical</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <h2><span class="badge green">R</span> Readiness</h2>
+    <div class="q">
+      <div class="q-text">5. "If we show you the right solution today, is there any reason you couldn't move forward?"</div>
+    </div>
+    <div class="q">
+      <div class="q-text">6. Readiness level (1-10)</div>
+      <input type="range" id="readiness" min="1" max="10" value="6">
+      <div class="slider-row"><span>1 - Just looking</span><span id="readinessVal">6</span><span>10 - Ready now</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <h2><span class="badge" style="background:#7C3AED">Q</span> Qualification</h2>
+    <div class="q">
+      <div class="q-text">7. "Are all decision-makers present today?"</div>
+    </div>
+    <div class="q">
+      <div class="q-text">8. Qualification score (1-10)</div>
+      <input type="range" id="qual" min="1" max="10" value="7">
+      <div class="slider-row"><span>1 - Unqualified</span><span id="qualVal">7</span><span>10 - Perfect fit</span></div>
+    </div>
+  </div>
+  <button class="score-btn" onclick="calcScore()">Calculate TCRQ Score</button>
+  <div class="score-display" id="scoreBox" style="display:none">
+    <div class="score-num" id="scoreNum">0</div>
+    <div style="color:#9CA3AF;font-size:0.85rem;margin-top:4px" id="scoreLabel"></div>
+    <div style="color:#6B7280;font-size:0.75rem;margin-top:8px" id="scoreAdvice"></div>
+  </div>
+</div>
+<script>
+['trust','concern','readiness','qual'].forEach(id => {
+  const el = document.getElementById(id);
+  const val = document.getElementById(id+'Val');
+  el.addEventListener('input', () => val.textContent = el.value);
+});
+function calcScore() {
+  const t = +document.getElementById('trust').value;
+  const c = +document.getElementById('concern').value;
+  const r = +document.getElementById('readiness').value;
+  const q = +document.getElementById('qual').value;
+  const score = Math.round((t + c + r + q) / 4 * 10);
+  document.getElementById('scoreNum').textContent = score + '/100';
+  let label, advice;
+  if (score >= 75) { label = '🟢 High Probability Close'; advice = 'Full presentation. Anchor on value. Ask for the order.'; }
+  else if (score >= 55) { label = '🟡 Mid — Work the Gaps'; advice = 'Identify lowest score. Address that element before closing.'; }
+  else { label = '🔴 Low — Qualify or Reschedule'; advice = 'Missing a key element. Do not attempt full close. Rebuild or reschedule with all decision-makers.'; }
+  document.getElementById('scoreLabel').textContent = label;
+  document.getElementById('scoreAdvice').textContent = advice;
+  document.getElementById('scoreBox').style.display = 'block';
+}
+</script>
+</body>
+</html>
